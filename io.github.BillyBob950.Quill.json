@@ -17,8 +17,8 @@
       "buildsystem": "simple",
       "build-commands": [
         "install -Dm755 quill.py /app/bin/quill",
-        "install -Dm644 assets/quill.svg /app/share/icons/hicolor/scalable/apps/io.github.BillyBob950.Quill.svg",
-        "install -Dm644 packaging/quill.desktop /app/share/applications/io.github.BillyBob950.Quill.desktop"
+        "install -Dm644 quill.svg /app/share/icons/hicolor/scalable/apps/io.github.BillyBob950.Quill.svg",
+        "install -Dm644 quill.desktop /app/share/applications/io.github.BillyBob950.Quill.desktop"
       ],
       "sources": [
         {
