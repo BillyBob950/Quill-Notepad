@@ -1,0 +1,39 @@
+{
+  "app-id": "io.github.BillyBob950.Quill",
+  "runtime": "org.gnome.Platform",
+  "runtime-version": "48",
+  "sdk": "org.gnome.Sdk",
+  "command": "quill",
+  "finish-args": [
+    "--share=ipc",
+    "--socket=wayland",
+    "--socket=fallback-x11",
+    "--device=dri",
+    "--filesystem=host"
+  ],
+  "modules": [
+    {
+      "name": "quill",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -Dm755 quill.py /app/bin/quill",
+        "install -Dm644 assets/quill.svg /app/share/icons/hicolor/scalable/apps/io.github.BillyBob950.Quill.svg",
+        "install -Dm644 packaging/quill.desktop /app/share/applications/io.github.BillyBob950.Quill.desktop"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "path": "quill.py"
+        },
+        {
+          "type": "file",
+          "path": "assets/quill.svg"
+        },
+        {
+          "type": "file",
+          "path": "packaging/quill.desktop"
+        }
+      ]
+    }
+  ]
+}
