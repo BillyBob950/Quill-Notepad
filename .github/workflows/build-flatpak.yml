@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Flatpak bundle
-        uses: flatpak/flatpak-github-actions/flatpakbuilder@v6
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: quill.flatpak
           manifest-path: io.github.BillyBob950.Quill.json
