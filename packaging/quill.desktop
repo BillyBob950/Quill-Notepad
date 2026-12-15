@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Quill Notepad
+GenericName=Text Editor
+Comment=A lightweight notepad
+Exec=/usr/bin/quill %f
+Icon=quill
+Terminal=false
+Categories=Utility;TextEditor;
+Keywords=notepad;text;editor;
+StartupWMClass=io.github.BillyBob950.Quill
