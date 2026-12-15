@@ -12,16 +12,6 @@ A lightweight notepad app, distributed as a Flatpak. Runs on any Linux distribut
 
 ## Install (Flatpak)
 
-### If you have Flathub set up (recommended for auto-updates)
-
-Quill is not yet on Flathub, but you can install the released bundle directly:
-
-```bash
-flatpak install --user quill.flatpak
-```
-
-### Installing the released bundle
-
 1. Go to the [Releases page](../../releases/latest).
 2. Download `quill.flatpak`.
 3. Install it:
@@ -42,11 +32,13 @@ flatpak uninstall io.github.BillyBob950.Quill
 
 ## Build it yourself
 
-Requires `flatpak`, `flatpak-builder`, and the GNOME 48 SDK:
+Requires `flatpak`, `flatpak-builder`, and the GNOME 50 SDK:
 
 ```bash
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user flathub org.gnome.Sdk//50
 flatpak-builder --user --install --force-clean build-dir io.github.BillyBob950.Quill.json
-flatpak build-bundle /var/lib/flatpak/repo quill.flatpak io.github.BillyBob950.Quill
+flatpak build-bundle ~/.local/share/flatpak/repo quill.flatpak io.github.BillyBob950.Quill
 ```
 
 ## Run from source (no packaging)
