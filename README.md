@@ -1,6 +1,6 @@
 # Quill Notepad
 
-A lightweight notepad app for Kubuntu 26.04, written in Python 3 with GTK 4.
+A lightweight notepad app, distributed as a Flatpak. Runs on any Linux distribution — Kubuntu/KDE Plasma, GNOME, XFCE, and friends.
 
 ## Features
 
@@ -10,44 +10,47 @@ A lightweight notepad app for Kubuntu 26.04, written in Python 3 with GTK 4.
 - Unsaved-changes guard (won't lose your work)
 - Open a file from the command line: `quill ~/notes.txt`
 
-## Install the easy way (.deb — recommended)
+## Install (Flatpak)
+
+### If you have Flathub set up (recommended for auto-updates)
+
+Quill is not yet on Flathub, but you can install the released bundle directly:
+
+```bash
+flatpak install --user quill.flatpak
+```
+
+### Installing the released bundle
 
 1. Go to the [Releases page](../../releases/latest).
-2. Download `quill_1.0.0_all.deb`.
-3. Double-click the downloaded file — Discover (Kubuntu's installer) opens and installs it.
-
-Or from the terminal:
+2. Download `quill.flatpak`.
+3. Install it:
 
 ```bash
-sudo apt install ./quill_1.0.0_all.deb
+flatpak install quill.flatpak
 ```
 
-Every push to this repository rebuilds the `.deb` automatically via GitHub Actions.
+Kubuntu 26.04 ships with Flatpak support out of the box via Discover, and Discover → Settings → Flatpak is where newly installed bundles appear.
 
-## Install from source
-
-```bash
-git clone https://github.com/BillyBob950/kubuntu-notepad.git
-cd kubuntu-notepad
-./install.sh
-```
-
-Or run directly without installing:
-
-```bash
-python3 quill.py
-```
+Every push to this repository rebuilds the Flatpak bundle automatically via GitHub Actions.
 
 ## Uninstall
 
-`.deb` install:
-
 ```bash
-sudo apt remove quill
+flatpak uninstall io.github.BillyBob950.Quill
 ```
 
-Source install:
+## Build it yourself
+
+Requires `flatpak`, `flatpak-builder`, and the GNOME 48 SDK:
 
 ```bash
-rm ~/.local/bin/quill ~/.local/share/applications/quill.desktop
+flatpak-builder --user --install --force-clean build-dir io.github.BillyBob950.Quill.json
+flatpak build-bundle /var/lib/flatpak/repo quill.flatpak io.github.BillyBob950.Quill
+```
+
+## Run from source (no packaging)
+
+```bash
+python3 quill.py
 ```
