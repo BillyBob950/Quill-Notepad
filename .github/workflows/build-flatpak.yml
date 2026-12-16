@@ -78,7 +78,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-ame_quill-flatpak
           name: quill-flatpak
           path: quill.flatpak
 
@@ -90,7 +89,8 @@ ame_quill-flatpak
           VERSION="1.3.2"
           TAG="v${VERSION}"
           NOTES="Quill branding: window title, header icon, feather-quill silhouette. Launch-verified in CI."
-          if gh release view "$TAG" >/dev/null 2>&1; thenn            gh release upload "$TAG" quill.flatpak --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" quill.flatpak --clobber
           else
             gh release create "$TAG" quill.flatpak --title "Quill $VERSION" --notes "$NOTES" --latest
           fi
