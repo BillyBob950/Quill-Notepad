@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-"""Quill — a lightweight notepad app for Kubuntu 26.04.
+"""Quill — a lightweight notepad app (GTK 4).
 
-Requirements (installed automatically by install.sh):
-  sudo apt install python3 gir1.2-gtk-4.0
-
-Run:  ./quill.py [optional-file-to-open]
+Runs standalone or as a Flatpak:
+  flatpak run io.github.BillyBob950.Quill [file]
 """
 
 import sys
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gtk, Gio, GLib, Pango  # noqa: E402
+from gi.repository import Gtk, Gio, GLib, Gdk  # noqa: E402
 
 
 APP_ID = "io.github.BillyBob950.Quill"
+
+CSS = b"""
+textview text {
+  font-family: monospace;
+  font-size: 11pt;
+}
+"""
 
 
 class QuillWindow(Gtk.ApplicationWindow):
@@ -24,6 +29,14 @@ class QuillWindow(Gtk.ApplicationWindow):
         self.set_default_size(900, 650)
         self.file = None
         self._dirty = False
+
+        # Monospace styling via CSS (safe across GTK 4 versions)
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        display = Gdk.Display.get_default()
+        if display is not None:
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
         header = Gtk.HeaderBar()
         self.set_titlebar(header)
@@ -55,13 +68,11 @@ class QuillWindow(Gtk.ApplicationWindow):
         self.textview.set_bottom_margin(8)
         self.textview.set_left_margin(8)
         self.textview.set_right_margin(8)
-        self.textview.set_font(Pango.FontDescription("Monospace 11"))
 
         scroller.set_child(self.textview)
         self.set_child(scroller)
 
         self.connect("close-request", self.on_close_request)
-
         self._install_actions()
 
     # ---------- keyboard shortcuts ----------
@@ -89,20 +100,37 @@ class QuillWindow(Gtk.ApplicationWindow):
             self._dirty = True
             self._refresh_title()
 
-    def _confirm_discard(self):
+    def _confirm_discard_async(self, on_result):
+        """GTK 4 has no blocking dialog run(); ask asynchronously."""
         if not self._dirty:
-            return True
+            on_result(True)
+            return
         dialog = Gtk.MessageDialog(
-            transient_for=self, modal=True,
+            transient_for=self,
+            modal=True,
             message_type=Gtk.MessageType.QUESTION,
             text="Discard unsaved changes?",
-            buttons=Gtk.ButtonsType.NONE,
         )
         dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
         dialog.add_button("Discard", Gtk.ResponseType.OK)
-        resp = dialog.run()
-        dialog.destroy()
-        return resp == Gtk.ResponseType.OK
+
+        def on_response(dlg, resp):
+            dlg.destroy()
+            on_result(resp == Gtk.ResponseType.OK)
+
+        dialog.connect("response", on_response)
+        dialog.present()
+
+    def _error(self, msg):
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            modal=True,
+            message_type=Gtk.MessageType.ERROR,
+            text=msg,
+        )
+        dialog.add_button("Close", Gtk.ResponseType.CLOSE)
+        dialog.connect("response", lambda d, _r: d.destroy())
+        dialog.present()
 
     def _load_file(self, gfile):
         try:
@@ -132,52 +160,77 @@ class QuillWindow(Gtk.ApplicationWindow):
         self._refresh_title()
         return True
 
-    def _error(self, msg):
-        dialog = Gtk.MessageDialog(
-            transient_for=self, modal=True,
-            message_type=Gtk.MessageType.ERROR,
-            text=msg, buttons=Gtk.ButtonsType.CLOSE)
-        dialog.run()
-        dialog.destroy()
+    # ---------- file dialogs (GTK 4 FileDialog) ----------
+
+    def _choose_open(self):
+        dlg = Gtk.FileDialog()
+        dlg.set_title("Open File")
+
+        def cb(d, res):
+            try:
+                gfile = d.open_finish(res)
+            except GLib.Error:
+                return  # cancelled
+            if gfile is not None:
+                self._load_file(gfile)
+
+        dlg.open(self, None, cb)
+
+    def _choose_save(self):
+        dlg = Gtk.FileDialog()
+        dlg.set_title("Save As")
+
+        def cb(d, res):
+            try:
+                gfile = d.save_finish(res)
+            except GLib.Error:
+                return  # cancelled
+            if gfile is not None:
+                self._write_file(gfile)
+
+        dlg.save(self, None, cb)
 
     # ---------- actions ----------
 
     def on_new(self, _btn):
-        if not self._confirm_discard():
-            return
-        self.buffer.set_text("")
-        self.file = None
-        self._dirty = False
-        self._refresh_title()
+        def proceed(ok):
+            if not ok:
+                return
+            self.buffer.set_text("")
+            self.file = None
+            self._dirty = False
+            self._refresh_title()
+
+        self._confirm_discard_async(proceed)
 
     def on_open(self, _btn):
-        if not self._confirm_discard():
-            return
-        dialog = Gtk.FileChooserDialog(
-            title="Open File", transient_for=self, action=Gtk.FileChooserAction.OPEN)
-        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Open", Gtk.ResponseType.ACCEPT)
-        if dialog.run() == Gtk.ResponseType.ACCEPT:
-            self._load_file(dialog.get_file())
-        dialog.destroy()
+        def proceed(ok):
+            if ok:
+                self._choose_open()
+
+        self._confirm_discard_async(proceed)
 
     def on_save(self, _btn):
         if self.file is None:
-            self.on_save_as(_btn)
+            self._choose_save()
         else:
             self._write_file(self.file)
 
     def on_save_as(self, _btn):
-        dialog = Gtk.FileChooserDialog(
-            title="Save As", transient_for=self, action=Gtk.FileChooserAction.SAVE)
-        dialog.add_button("Cancel", Gtk.ResponseType.CANCEL)
-        dialog.add_button("Save", Gtk.ResponseType.ACCEPT)
-        if dialog.run() == Gtk.ResponseType.ACCEPT:
-            self._write_file(dialog.get_file())
-        dialog.destroy()
+        self._choose_save()
 
     def on_close_request(self, _win):
-        return not self._confirm_discard()
+        if not self._dirty:
+            return False  # allow close
+
+        def proceed(discard):
+            if discard:
+                self._dirty = False
+                self.destroy()
+            # else: user cancelled; window stays open
+
+        self._confirm_discard_async(proceed)
+        return True  # block the default close; destroy() handles it above
 
 
 class QuillApp(Gtk.Application):
