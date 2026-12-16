@@ -9,3 +9,4 @@ Terminal=false
 Categories=Utility;TextEditor;
 Keywords=notepad;text;editor;
 StartupWMClass=io.github.BillyBob950.Quill
+X-GNOME-UsesNotifications=false
