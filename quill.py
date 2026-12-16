@@ -205,11 +205,6 @@ class QuillWindow(Gtk.ApplicationWindow):
         header = Gtk.HeaderBar()
         self.set_titlebar(header)
 
-        # Show the quill icon in the window's top-left corner (header bar)
-        image = Gtk.Image.new_from_icon_name(APP_ID)
-        image.set_pixel_size(24)
-        header.pack_start(image)
-
         # Single dropdown menu (hamburger) in the upper-left corner
         menu = Gio.Menu()
         file_section = Gio.Menu()
