@@ -98,7 +98,7 @@ class SettingsDialog(Gtk.Dialog):
 
     def __init__(self, parent, settings, on_change):
         super().__init__(title="Settings", transient_for=parent, modal=True)
-        self.set_default_size(420, 300)
+        self.set_default_size(420, 320)
         self._on_change = on_change
         self.add_button("Close", Gtk.ResponseType.CLOSE)
         self.connect("response", lambda d, _r: d.destroy())
@@ -115,8 +115,7 @@ class SettingsDialog(Gtk.Dialog):
         theme_label = Gtk.Label(label="Theme", halign=Gtk.Align.START)
         theme_label.set_hexpand(True)
         theme_drop = Gtk.DropDown.new_from_strings(["System", "Light", "Dark"])
-        theme_drop.set_valign=theme_drop  # no-op guard, real call below
-        theme_drop.valign = Gtk.Align.CENTER
+        theme_drop.set_valign(Gtk.Align.CENTER)
         theme_row.append(theme_label)
         theme_row.append(theme_drop)
         box.append(theme_row)
@@ -133,7 +132,8 @@ class SettingsDialog(Gtk.Dialog):
         auto_row = Gtk.Box(spacing=12)
         auto_label = Gtk.Label(label="Autosave", halign=Gtk.Align.START)
         auto_label.set_hexpand(True)
-        auto_switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+        auto_switch = Gtk.Switch()
+        auto_switch.set_valign(Gtk.Align.CENTER)
         auto_switch.set_active(bool(settings.get("autosave")))
         auto_row.append(auto_label)
         auto_row.append(auto_switch)
@@ -153,7 +153,8 @@ class SettingsDialog(Gtk.Dialog):
         interval_adj = Gtk.Adjustment(
             lower=1, upper=120, step_increment=1, page_increment=5,
             value=int(settings.get("autosave_minutes", 1)))
-        interval_spin = Gtk.SpinButton(adjustment=interval_adj, valign=Gtk.Align.CENTER)
+        interval_spin = Gtk.SpinButton(adjustment=interval_adj)
+        interval_spin.set_valign(Gtk.Align.CENTER)
         interval_row.append(interval_label)
         interval_row.append(interval_spin)
         box.append(interval_row)
@@ -170,7 +171,8 @@ class SettingsDialog(Gtk.Dialog):
         font_adj = Gtk.Adjustment(
             lower=6, upper=32, step_increment=1, page_increment=2,
             value=int(settings.get("font_size", 11)))
-        font_spin = Gtk.SpinButton(adjustment=font_adj, valign=Gtk.Align.CENTER)
+        font_spin = Gtk.SpinButton(adjustment=font_adj)
+        font_spin.set_valign(Gtk.Align.CENTER)
         font_row.append(font_label)
         font_row.append(font_spin)
         box.append(font_row)
