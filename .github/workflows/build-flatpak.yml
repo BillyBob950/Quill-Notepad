@@ -86,7 +86,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -x
-          VERSION="1.1.0"
+          VERSION="1.2.0"
           TAG="v${VERSION}"
           NOTES="Flatpak bundle built from commit ${GITHUB_SHA}. Launch-verified in CI. Install with: flatpak install quill.flatpak"
           if gh release view "$TAG" >/dev/null 2>&1; then

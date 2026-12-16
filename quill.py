@@ -11,6 +11,13 @@ from gi.repository import Gtk, Gio, GLib, Gdk  # noqa: E402
 
 APP_ID = "io.github.BillyBob950.Quill"
 
+CSS = b"""
+textview text {
+  font-family: monospace;
+  font-size: 11pt;
+}
+"""
+
 
 def apply_monospace():
     """Best-effort monospace styling; skipped silently if unsupported."""
@@ -39,21 +46,20 @@ class QuillWindow(Gtk.ApplicationWindow):
         header = Gtk.HeaderBar()
         self.set_titlebar(header)
 
-        open_btn = Gtk.Button(label="Open")
-        open_btn.connect("clicked", self.on_open)
-        header.pack_start(open_btn)
+        # Single dropdown menu (hamburger) in the upper-left corner
+        menu = Gio.Menu()
+        section = Gio.Menu()
+        section.append("New", "win.new")
+        section.append("Open…", "win.open")
+        section.append("Save", "win.save")
+        section.append("Save As…", "win.save-as")
+        menu.append_section(None, section)
 
-        save_btn = Gtk.Button(label="Save")
-        save_btn.connect("clicked", self.on_save)
-        header.pack_end(save_btn)
-
-        save_as_btn = Gtk.Button(label="Save As…")
-        save_as_btn.connect("clicked", self.on_save_as)
-        header.pack_end(save_as_btn)
-
-        new_btn = Gtk.Button(label="New")
-        new_btn.connect("clicked", self.on_new)
-        header.pack_end(new_btn)
+        menu_btn = Gtk.MenuButton()
+        menu_btn.set_icon_name("open-menu-symbolic")
+        menu_btn.set_tooltip_text("Menu")
+        menu_btn.set_menu_model(menu)
+        header.pack_start(menu_btn)
 
         scroller = Gtk.ScrolledWindow()
         scroller.set_vexpand(True)
@@ -80,6 +86,7 @@ class QuillWindow(Gtk.ApplicationWindow):
             ("new", self.on_new, ["<Ctrl>N"]),
             ("open", self.on_open, ["<Ctrl>O"]),
             ("save", self.on_save, ["<Ctrl>S"]),
+            ("save-as", self.on_save_as, []),
         ):
             action = Gio.SimpleAction(name=name)
             action.connect("activate", lambda _a, _p, cb=callback: cb(None))
