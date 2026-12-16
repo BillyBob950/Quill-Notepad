@@ -63,8 +63,7 @@ jobs:
           flatpak --user install --noninteractive --or-update quill-ci io.github.BillyBob950.Quill
           code=0
           xvfb-run -a timeout 20s flatpak --user run io.github.BillyBob950.Quill || code=$?
-          if [ "$code" -eq 124 ]; then
-            echo "App stayed alive for 20s under a virtual display - launch verified."
+          if [ "$code" -eq 124 ]; thenn            echo "App stayed alive for 20s under a virtual display - launch verified."
           else
             echo "::error::App failed to launch (exit code $code)"
             exit 1
@@ -86,7 +85,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -x
-          VERSION="1.2.0"
+          VERSION="1.3.0"
           TAG="v${VERSION}"
           NOTES="Flatpak bundle built from commit ${GITHUB_SHA}. Launch-verified in CI. Install with: flatpak install quill.flatpak"
           if gh release view "$TAG" >/dev/null 2>&1; then
