@@ -59,7 +59,8 @@ jobs:
           chmod 700 "$XDG_RUNTIME_DIR"
           export NO_AT_BRIDGE=1
           eval "$(dbus-launch --sh-syntax)"
-          flatpak --user install --noninteractive --or-update repo io.github.BillyBob950.Quill
+          flatpak --user remote-add --if-not-exists quill-ci repo --no-gpg-verify
+          flatpak --user install --noninteractive --or-update quill-ci io.github.BillyBob950.Quill
           code=0
           xvfb-run -a timeout 20s flatpak --user run io.github.BillyBob950.Quill || code=$?
           if [ "$code" -eq 124 ]; then
