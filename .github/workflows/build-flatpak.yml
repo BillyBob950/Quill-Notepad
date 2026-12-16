@@ -63,7 +63,8 @@ jobs:
           flatpak --user install --noninteractive --or-update quill-ci io.github.BillyBob950.Quill
           code=0
           xvfb-run -a timeout 20s flatpak --user run io.github.BillyBob950.Quill || code=$?
-          if [ "$code" -eq 124 ]; thenn            echo "App stayed alive for 20s under a virtual display - launch verified."
+          if [ "$code" -eq 124 ]; then
+            echo "App stayed alive for 20s under a virtual display - launch verified."
           else
             echo "::error::App failed to launch (exit code $code)"
             exit 1
