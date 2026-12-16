@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
-"""Quill — a lightweight notepad app (GTK 4).
+"""Quill — a lightweight notepad app (GTK 4)."""
 
-Runs standalone or as a Flatpak:
-  flatpak run io.github.BillyBob950.Quill [file]
-"""
-
+import os
 import sys
 import gi
 
@@ -14,12 +11,19 @@ from gi.repository import Gtk, Gio, GLib, Gdk  # noqa: E402
 
 APP_ID = "io.github.BillyBob950.Quill"
 
-CSS = b"""
-textview text {
-  font-family: monospace;
-  font-size: 11pt;
-}
-"""
+
+def apply_monospace():
+    """Best-effort monospace styling; skipped silently if unsupported."""
+    css = b"textview text { font-family: monospace; font-size: 11pt; }"
+    try:
+        provider = Gtk.CssProvider()
+        provider.load_from_data(css)
+        display = Gdk.Display.get_default()
+        if display is not None:
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    except Exception:
+        pass  # cosmetic only — never let styling kill the app
 
 
 class QuillWindow(Gtk.ApplicationWindow):
@@ -30,13 +34,7 @@ class QuillWindow(Gtk.ApplicationWindow):
         self.file = None
         self._dirty = False
 
-        # Monospace styling via CSS (safe across GTK 4 versions)
-        provider = Gtk.CssProvider()
-        provider.load_from_data(CSS)
-        display = Gdk.Display.get_default()
-        if display is not None:
-            Gtk.StyleContext.add_provider_for_display(
-                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        apply_monospace()
 
         header = Gtk.HeaderBar()
         self.set_titlebar(header)
@@ -239,11 +237,17 @@ class QuillApp(Gtk.Application):
         self.initial_path = initial_path
 
     def do_activate(self):
-        win = QuillWindow(self)
-        self.add_window(win)
-        win.present()
-        if self.initial_path:
-            win._load_file(Gio.File.new_for_path(self.initial_path))
+        try:
+            win = QuillWindow(self)
+            self.add_window(win)
+            win.present()
+            if self.initial_path:
+                win._load_file(Gio.File.new_for_path(self.initial_path))
+        except Exception:
+            import traceback
+            traceback.print_exc()
+            sys.stderr.flush()
+            os._exit(1)  # fail loudly, never silently
 
 
 def main():

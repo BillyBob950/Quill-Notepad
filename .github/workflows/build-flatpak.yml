@@ -51,6 +51,20 @@ jobs:
           set -x
           flatpak-builder --user --repo=repo --force-clean build-dir io.github.BillyBob950.Quill.json
 
+      - name: Smoke test - verify the app actually launches
+        run: |
+          set -x
+          sudo apt-get install -y xvfb
+          flatpak --user install --noninteractive --or-update repo io.github.BillyBob950.Quill
+          code=0
+          xvfb-run -a timeout 20s flatpak --user run io.github.BillyBob950.Quill || code=$?
+          if [ "$code" -eq 124 ]; then
+            echo "App stayed alive for 20s under a virtual display - launch verified."
+          else
+            echo "::error::App failed to launch (exit code $code)"
+            exit 1
+          fi
+
       - name: Create bundle
         run: |
           set -x
@@ -67,9 +81,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -x
-          VERSION="1.0.1"
+          VERSION="1.1.0"
           TAG="v${VERSION}"
-          NOTES="Flatpak bundle built from commit ${GITHUB_SHA}. Install with: flatpak install quill.flatpak"
+          NOTES="Flatpak bundle built from commit ${GITHUB_SHA}. Launch-verified in CI. Install with: flatpak install quill.flatpak"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" quill.flatpak --clobber
           else
