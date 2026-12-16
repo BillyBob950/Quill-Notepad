@@ -195,11 +195,20 @@ class QuillWindow(Gtk.ApplicationWindow):
         self._autosave_id = None
         self.settings = load_settings()
 
+        # Identity for the desktop environment: a Quill window is a Quill
+        # window, never an anonymous python3 process.
+        self.set_title("Quill")
+
         apply_font_css(self.settings.get("font_size", 11))
         apply_theme(self.settings.get("theme", "system"))
 
         header = Gtk.HeaderBar()
         self.set_titlebar(header)
+
+        # Show the quill icon in the window's top-left corner (header bar)
+        image = Gtk.Image.new_from_icon_name(APP_ID)
+        image.set_pixel_size(24)
+        header.pack_start(image)
 
         # Single dropdown menu (hamburger) in the upper-left corner
         menu = Gio.Menu()
@@ -237,6 +246,7 @@ class QuillWindow(Gtk.ApplicationWindow):
         self.connect("close-request", self.on_close_request)
         self._install_actions()
         self._restart_autosave()
+        self._refresh_title()
 
     # ---------- keyboard shortcuts ----------
 
@@ -432,6 +442,13 @@ class QuillApp(Gtk.Application):
     def __init__(self, initial_path=None):
         super().__init__(application_id=APP_ID)
         self.initial_path = initial_path
+
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        # Reinforce identity for Wayland: the GApplication ID must be set
+        # before activation, which __init__ already does; also give Gtk an
+        # explicit program name so no fallback to the interpreter occurs.
+        GLib.set_prgname(APP_ID)
 
     def do_activate(self):
         try:
