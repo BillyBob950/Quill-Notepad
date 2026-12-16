@@ -1,1 +1,95 @@
+name: Build Flatpak
+
+on:
+  push:
+    branches: [main, "fix/*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-flatpak:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Flatpak build tools
+        run: |
+          set -x
+          sudo apt-get update
+          if ! sudo apt-get install -y flatpak flatpak-builder; then
+            echo "apt route for flatpak-builder failed; falling back to PyPI wheel"
+            sudo apt-get install -y flatpak python3-pip
+            python3 -m pip install --user --upgrade flatpak-builder
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          flatpak --version
+          flatpak-builder --version
+
+      - name: Install GNOME 50 runtime and SDK
+        run: |
+          set -x
           flatpak --user remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if flatpak --user install --noninteractive flathub org.gnome.Platform//50 org.gnome.Sdk//50; then
+              break
+            fi
+            echo "Runtime install attempt $attempt failed"
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::GNOME 50 runtime install failed after 3 attempts"
+              exit 1
+            fi
+            sleep 20
+            attempt=$((attempt + 1))
+          done
+
+      - name: Build Quill
+        run: |
+          set -x
+          flatpak-builder --user --repo=repo --force-clean build-dir io.github.BillyBob950.Quill.json
+
+      - name: Smoke test - verify the app actually launches
+        run: |
+          set -x
+          sudo apt-get install -y xvfb dbus dbus-x11
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          chmod 700 "$XDG_RUNTIME_DIR"
+          export NO_AT_BRIDGE=1
+          eval "$(dbus-launch --sh-syntax)"
+          flatpak --user install --noninteractive --or-update repo io.github.BillyBob950.Quill
+          code=0
+          xvfb-run -a timeout 20s flatpak --user run io.github.BillyBob950.Quill || code=$?
+          if [ "$code" -eq 124 ]; then
+            echo "App stayed alive for 20s under a virtual display - launch verified."
+          else
+            echo "::error::App failed to launch (exit code $code)"
+            exit 1
+          fi
+
+      - name: Create bundle
+        run: |
+          set -x
+          flatpak build-bundle repo quill.flatpak io.github.BillyBob950.Quill
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quill-flatpak
+          path: quill.flatpak
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          VERSION="1.1.0"
+          TAG="v${VERSION}"
+          NOTES="Flatpak bundle built from commit ${GITHUB_SHA}. Launch-verified in CI. Install with: flatpak install quill.flatpak"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" quill.flatpak --clobber
+          else
+            gh release create "$TAG" quill.flatpak --title "Quill $VERSION" --notes "$NOTES" --latest
+          fi
