@@ -93,6 +93,21 @@ def apply_theme(mode):
         pass
 
 
+def text_file_filter():
+    """A filter for plain-text files, so the Save dialog leans towards .txt."""
+    f = Gtk.FileFilter()
+    f.set_name("Text files (*.txt)")
+    try:
+        f.add_suffix("txt")
+    except AttributeError:
+        pass
+    try:
+        f.add_mime_type("text/plain")
+    except Exception:
+        pass
+    return f
+
+
 class SettingsDialog(Gtk.Dialog):
     """Live-applying settings dialog (no blocking run() in GTK 4)."""
 
@@ -360,6 +375,18 @@ class QuillWindow(Gtk.ApplicationWindow):
         self._refresh_title()
         return True
 
+    @staticmethod
+    def _with_txt_suffix(gfile):
+        """Ensure saved notes carry a .txt extension so upload dialogs and
+        other programs recognise them as text files."""
+        name = gfile.get_basename()
+        if name.lower().endswith(".txt"):
+            return gfile
+        parent = gfile.get_parent()
+        if parent is None:
+            return gfile
+        return parent.get_child(name + ".txt")
+
     # ---------- file dialogs (GTK 4 FileDialog) ----------
 
     def _choose_open(self):
@@ -379,6 +406,14 @@ class QuillWindow(Gtk.ApplicationWindow):
     def _choose_save(self):
         dlg = Gtk.FileDialog()
         dlg.set_title("Save As")
+        try:
+            dlg.set_default_filter(text_file_filter())
+        except Exception:
+            pass
+        if self.file is not None:
+            dlg.set_initial_file(self.file)
+        else:
+            dlg.set_initial_name("Untitled.txt")
 
         def cb(d, res):
             try:
@@ -386,7 +421,7 @@ class QuillWindow(Gtk.ApplicationWindow):
             except GLib.Error:
                 return  # cancelled
             if gfile is not None:
-                self._write_file(gfile)
+                self._write_file(self._with_txt_suffix(gfile))
 
         dlg.save(self, None, cb)
 

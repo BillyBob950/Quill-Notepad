@@ -12,7 +12,7 @@ jobs:
   build-flatpak:
     runs-on: ubuntu-latest
     env:
-      VERSION: "1.3.3"
+      VERSION: "1.3.4"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -90,7 +90,7 @@ jobs:
           set -x
           TAG="v${VERSION}"
           BUNDLE="quill_${VERSION}.flatpak"
-          NOTES="Quill ${VERSION}. Launch-verified in CI. Install with: flatpak install ${BUNDLE}"
+          NOTES="Quill ${VERSION}. Launch-verified in CI. Saves files with a .txt extension. Install with: flatpak install ${BUNDLE}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$BUNDLE" --clobber
           else
