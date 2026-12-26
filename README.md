@@ -53,4 +53,4 @@ Quill is a single Python file (GTK 4 via PyGObject) with no third-party dependen
 
 ## License
 
-This project has no license file yet.
+[MIT](LICENSE) © 2026 BillyBob950
