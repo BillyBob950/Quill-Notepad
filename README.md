@@ -2,6 +2,8 @@
 
 A lightweight notepad app for Linux, distributed as a Flatpak. Runs on any distribution with Flatpak support.
 
+![Quill Notepad screenshot](Quillshot.png)
+
 ## Features
 
 - Create, open, edit and save plain-text files
