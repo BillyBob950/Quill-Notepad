@@ -1,6 +1,6 @@
 # Quill Notepad
 
-A lightweight notepad app for Linux, distributed as a Flatpak. Runs on any distribution with Flatpak support.
+A lightweight notepad app for Linux, distributed as a Flatpak.
 
 ![Quill Notepad screenshot](Quillshot.png)
 
