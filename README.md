@@ -21,11 +21,11 @@ Builds are provided for **x86_64** (Intel/AMD) and **aarch64** (arm64, including
 ### Flatpak (recommended)
 
 1. Go to the [Releases page](../../releases/latest).
-2. Download the bundle for your architecture — for example `quill_1.3.8-x86_64.flatpak` or `quill_1.3.8-aarch64.flatpak`.
+2. Download the bundle for your architecture — for example `quill_1.3.9-x86_64.flatpak` or `quill_1.3.9-aarch64.flatpak`.
 3. Install it:
 
 ```bash
-flatpak install --user quill_1.3.8-x86_64.flatpak
+flatpak install --user quill_1.3.9-x86_64.flatpak
 ```
 
 That installs Quill for your user only and needs no administrator password. Discover (KDE) and GNOME Software handle the same bundle file if you prefer a graphical install: double-click it.
@@ -35,8 +35,8 @@ That installs Quill for your user only and needs no administrator password. Disc
 Also on the [Releases page](../../releases/latest): `quill_<version>-x86_64.AppImage` or `quill_<version>-aarch64.AppImage`.
 
 ```bash
-chmod +x quill_1.3.8-x86_64.AppImage
-./quill_1.3.8-x86_64.AppImage
+chmod +x quill_1.3.9-x86_64.AppImage
+./quill_1.3.9-x86_64.AppImage
 ```
 
 No installation needed. Note that the AppImage runs outside the Flatpak sandbox, so the portal-based file access protection applies to the Flatpak only.
