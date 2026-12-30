@@ -16,21 +16,36 @@ A lightweight notepad app for Linux, distributed as a Flatpak.
 
 ## Install
 
+### Flatpak (recommended)
+
 1. Go to the [Releases page](../../releases/latest).
-2. Download `quill_<version>.flatpak` — for example `quill_1.3.4.flatpak`.
+2. Download `quill_<version>.flatpak` — for example `quill_1.3.5.flatpak`.
 3. Install it:
 
 ```bash
-flatpak install --user quill_1.3.4.flatpak
+flatpak install --user quill_1.3.5.flatpak
 ```
 
 That installs Quill for your user only and needs no administrator password. Discover (KDE) and GNOME Software handle the same bundle file if you prefer a graphical install: double-click it.
+
+### AppImage
+
+Also on the [Releases page](../../releases/latest): `quill_<version>-x86_64.AppImage`.
+
+```bash
+chmod +x quill_1.3.5-x86_64.AppImage
+./quill_1.3.5-x86_64.AppImage
+```
+
+No installation needed. Note that the AppImage runs outside the Flatpak sandbox, so the portal-based file access protection applies to the Flatpak only.
 
 ## Uninstall
 
 ```bash
 flatpak uninstall io.github.BillyBob950.Quill
 ```
+
+(For the AppImage, simply delete the file.)
 
 ## Build it yourself
 
@@ -51,7 +66,7 @@ python3 quill.py
 
 ## How it's built
 
-Quill is a single Python file (GTK 4 via PyGObject) with no third-party dependencies — about 500 lines, readable in one sitting. The Flatpak is built by GitHub Actions on every push, and every build is smoke-tested: the freshly built app is launched on a virtual display and must stay alive for 20 seconds before the bundle is published to a release. Version numbers live in one place in the workflow and stamp the bundle filename, the release tag, and the release notes together.
+Quill is a single Python file (GTK 4 via PyGObject) with no third-party dependencies — about 500 lines, readable in one sitting. The Flatpak and the AppImage are built by GitHub Actions on every push, and every build is smoke-tested: the freshly built app is launched on a virtual display and must stay alive for 20 seconds before the bundle is published to a release. Version numbers live in one place in the workflow and stamp the bundle filename, the release tag, and the release notes together.
 
 ## License
 
