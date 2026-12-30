@@ -1,6 +1,6 @@
 # Quill Notepad
 
-A lightweight notepad app for Linux, distributed as a Flatpak.
+A lightweight notepad app for Linux.
 
 ![Quill Notepad screenshot](Quillshot.png)
 
@@ -19,11 +19,11 @@ A lightweight notepad app for Linux, distributed as a Flatpak.
 ### Flatpak (recommended)
 
 1. Go to the [Releases page](../../releases/latest).
-2. Download `quill_<version>.flatpak` — for example `quill_1.3.5.flatpak`.
+2. Download `quill_<version>.flatpak` — for example `quill_1.3.6.flatpak`.
 3. Install it:
 
 ```bash
-flatpak install --user quill_1.3.5.flatpak
+flatpak install --user quill_1.3.6.flatpak
 ```
 
 That installs Quill for your user only and needs no administrator password. Discover (KDE) and GNOME Software handle the same bundle file if you prefer a graphical install: double-click it.
@@ -33,8 +33,8 @@ That installs Quill for your user only and needs no administrator password. Disc
 Also on the [Releases page](../../releases/latest): `quill_<version>-x86_64.AppImage`.
 
 ```bash
-chmod +x quill_1.3.5-x86_64.AppImage
-./quill_1.3.5-x86_64.AppImage
+chmod +x quill_1.3.6-x86_64.AppImage
+./quill_1.3.6-x86_64.AppImage
 ```
 
 No installation needed. Note that the AppImage runs outside the Flatpak sandbox, so the portal-based file access protection applies to the Flatpak only.
