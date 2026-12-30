@@ -12,7 +12,7 @@ jobs:
   build-flatpak:
     runs-on: ubuntu-latest
     env:
-      VERSION: "1.3.6"
+      VERSION: "1.3.7"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -101,7 +101,7 @@ jobs:
     needs: build-flatpak
     runs-on: ubuntu-latest
     env:
-      VERSION: "1.3.6"
+      VERSION: "1.3.7"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -118,7 +118,9 @@ jobs:
           rm -rf AppDir
           mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share
           install -Dm755 quill.py AppDir/usr/bin/quill
-          cp packaging/quill.desktop AppDir/quill.desktop
+          cp packaging/quill.desktop AppDir/io.github.BillyBob950.Quill.desktop
+          mkdir -p AppDir/usr/share/applications
+          cp packaging/quill.desktop AppDir/usr/share/applications/io.github.BillyBob950.Quill.desktop
           cp assets/quill.svg AppDir/quill.svg
           cp assets/quill.svg AppDir/io.github.BillyBob950.Quill.svg
 
@@ -126,9 +128,9 @@ jobs:
           rsvg-convert -w 256 -h 256 assets/quill.svg -o AppDir/io.github.BillyBob950.Quill.png
           cp AppDir/io.github.BillyBob950.Quill.png AppDir/.DirIcon
 
-          # AppStream metadata
+          # AppStream metadata (filename must match the component ID)
           mkdir -p AppDir/usr/share/metainfo
-          cat > AppDir/usr/share/metainfo/quill.appdata.xml <<'EOF'
+          cat > AppDir/usr/share/metainfo/io.github.BillyBob950.Quill.appdata.xml <<'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
           <component type="desktop-application">
             <id>io.github.BillyBob950.Quill</id>
@@ -136,13 +138,18 @@ jobs:
             <summary>A lightweight notepad app for Linux</summary>
             <metadata_license>MIT</metadata_license>
             <project_license>MIT</project_license>
+            <developer>
+              <name>BillyBob950</name>
+            </developer>
             <description>
-              <p>Quill is a lightweight notepad app for Linux.</p>
+              <p>Quill is a lightweight notepad app for Linux with a simple, uncluttered interface for writing and editing plain-text files.</p>
+              <p>It offers a settings dialog with light, dark and system themes, autosave with an adjustable interval, and font-size controls. Files are saved with a .txt extension so other programs and upload dialogs recognise them as text.</p>
             </description>
-            <launchable type="desktop-id">quill.desktop</launchable>
+            <launchable type="desktop-id">io.github.BillyBob950.Quill.desktop</launchable>
             <url type="homepage">https://github.com/BillyBob950/Quill-Notepad</url>
+            <content_rating type="oars-1.1"/>
             <releases>
-              <release version="1.3.6" date="2026-12-30"/>
+              <release version="1.3.7" date="2026-12-30"/>
             </releases>
           </component>
           EOF
