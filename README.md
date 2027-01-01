@@ -85,6 +85,8 @@ rm quill_<version>-x86_64.AppImage
 
 ## Build it yourself
 
+### Flatpak
+
 Requires `flatpak`, `flatpak-builder`, and the GNOME 50 SDK:
 
 ```bash
@@ -93,6 +95,25 @@ flatpak install --user flathub org.gnome.Sdk//50
 flatpak-builder --user --install --force-clean build-dir io.github.BillyBob950.Quill.json
 flatpak build-bundle ~/.local/share/flatpak/repo quill.flatpak io.github.BillyBob950.Quill
 ```
+
+### AppImage
+
+The AppImage is assembled from a shell script rather than a manifest, so there is no single command to reproduce it here. The authoritative build lives in the GitHub Actions workflow — see the **build-appimage** job in [`.github/workflows/build-packages.yml`](../../blob/main/.github/workflows/build-packages.yml).
+
+It works in three steps:
+
+1. **Install dependencies** — `python3`, `python3-gi`, `gir1.2-gtk-4.0`, `gir1.2-adw-1`, the GTK 4 and libadwaita runtime libraries, `libgdk-pixbuf-2.0-0`, `librsvg2-common` and `librsvg2-bin` (the last is used to render the SVG icon to PNG).
+2. **Assemble an `AppDir`** — copy `quill.py`, the `.desktop` file and the icon into it, along with the Python interpreter and standard library, the `gi` bindings, the GObject typelibs, the shared libraries resolved with `ldd`, the gdk-pixbuf loaders, generated AppStream metadata, a `.DirIcon`, and an `AppRun` launcher script that sets the library and typelib paths.
+3. **Pack it** with `appimagetool`:
+
+```bash
+curl -sSL -o appimagetool-x86_64.AppImage \
+  https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+chmod +x appimagetool-x86_64.AppImage
+ARCH=x86_64 ./appimagetool-x86_64.AppImage --appimage-extract-and-run AppDir quill-x86_64.AppImage
+```
+
+For an aarch64 build, run the same steps on an arm64 machine and substitute `aarch64` for `x86_64` in the tool name and the `ARCH=` value.
 
 ## Run from source (no packaging)
 

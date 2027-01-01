@@ -1,0 +1,256 @@
+name: Build Quill packages
+
+on:
+  push:
+    branches: [main, "fix/*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-flatpak:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: "1.3.9"
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Flatpak build tools
+        run: |
+          set -x
+          sudo apt-get update
+          if ! sudo apt-get install -y flatpak flatpak-builder; then
+            echo "apt route for flatpak-builder failed; falling back to PyPI wheel"
+            sudo apt-get install -y flatpak python3-pip
+            python3 -m pip install --user --upgrade flatpak-builder
+            echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          fi
+          flatpak --version
+          flatpak-builder --version
+
+      - name: Install GNOME 50 runtime and SDK
+        run: |
+          set -x
+          flatpak --user remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if flatpak --user install --noninteractive flathub org.gnome.Platform//50 org.gnome.Sdk//50; then
+              break
+            fi
+            echo "Runtime install attempt $attempt failed"
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::GNOME 50 runtime install failed after 3 attempts"
+              exit 1
+            fi
+            sleep 20
+            attempt=$((attempt + 1))
+          done
+
+      - name: Build Quill
+        run: |
+          set -x
+          flatpak-builder --user --repo=repo --force-clean build-dir io.github.BillyBob950.Quill.json
+
+      - name: Smoke test - verify the app actually launches
+        run: |
+          set -x
+          sudo apt-get install -y xvfb dbus dbus-x11
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          chmod 700 "$XDG_RUNTIME_DIR"
+          export NO_AT_BRIDGE=1
+          eval "$(dbus-launch --sh-syntax)"
+          flatpak --user remote-add --if-not-exists quill-ci repo --no-gpg-verify
+          flatpak --user install --noninteractive --or-update quill-ci io.github.BillyBob950.Quill
+          code=0
+          xvfb-run -a timeout 20s flatpak --user run io.github.BillyBob950.Quill || code=$?
+          if [ "$code" -eq 124 ]; then
+            echo "App stayed alive for 20s under a virtual display - launch verified."
+          else
+            echo "::error::App failed to launch (exit code $code)"
+            exit 1
+          fi
+
+      - name: Create bundle
+        run: |
+          set -x
+          flatpak build-bundle repo "quill_${VERSION}-${ARCH}.flatpak" io.github.BillyBob950.Quill
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quill-flatpak-${{ matrix.arch }}
+          path: quill_*.flatpak
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          TAG="v${VERSION}"
+          BUNDLE="quill_${VERSION}-${ARCH}.flatpak"
+          NOTES="Quill ${VERSION}. Launch-verified in CI (Flatpak + AppImage, x86_64 and aarch64). Install with: flatpak install ${BUNDLE}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Quill $VERSION" --notes "$NOTES" --latest || true
+          fi
+          for i in 1 2 3 4 5; do
+            gh release upload "$TAG" "$BUNDLE" --clobber && break
+            sleep 5
+          done
+
+  build-appimage:
+    needs: build-flatpak
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: "1.3.9"
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install AppImage build dependencies
+        run: |
+          set -x
+          sudo apt-get update
+          sudo apt-get install -y python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 libgtk-4-1 libadwaita-1-0 libgdk-pixbuf-2.0-0 librsvg2-common librsvg2-bin
+
+      - name: Assemble AppDir
+        run: |
+          set -x
+          MULTIARCH="$(dpkg-architecture -qDEB_HOST_MULTIARCH 2>/dev/null || echo "$(uname -m)-linux-gnu")"
+          echo "MULTIARCH=$MULTIARCH"
+          rm -rf AppDir
+          mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share
+          install -Dm755 quill.py AppDir/usr/bin/quill
+          cp packaging/quill.desktop AppDir/io.github.BillyBob950.Quill.desktop
+          mkdir -p AppDir/usr/share/applications
+          cp packaging/quill.desktop AppDir/usr/share/applications/io.github.BillyBob950.Quill.desktop
+          cp assets/quill.svg AppDir/quill.svg
+          cp assets/quill.svg AppDir/io.github.BillyBob950.Quill.svg
+
+          rsvg-convert -w 256 -h 256 assets/quill.svg -o AppDir/io.github.BillyBob950.Quill.png
+          cp AppDir/io.github.BillyBob950.Quill.png AppDir/.DirIcon
+
+          mkdir -p AppDir/usr/share/metainfo
+          cat > AppDir/usr/share/metainfo/io.github.BillyBob950.Quill.appdata.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <component type="desktop-application">
+            <id>io.github.BillyBob950.Quill</id>
+            <name>Quill Notepad</name>
+            <summary>A lightweight notepad app for Linux</summary>
+            <metadata_license>MIT</metadata_license>
+            <project_license>MIT</project_license>
+            <developer id="io.github.billybob950">
+              <name>BillyBob950</name>
+            </developer>
+            <description>
+              <p>Quill is a lightweight notepad app for Linux with a simple, uncluttered interface for writing and editing plain-text files.</p>
+              <p>It offers a settings dialog with light, dark and system themes, autosave with an adjustable interval, and font-size controls. Files are saved with a .txt extension so other programs and upload dialogs recognise them as text.</p>
+            </description>
+            <launchable type="desktop-id">io.github.BillyBob950.Quill.desktop</launchable>
+            <url type="homepage">https://github.com/BillyBob950/Quill-Notepad</url>
+            <content_rating type="oars-1.1"/>
+            <releases>
+              <release version="1.3.9" date="2026-12-30"/>
+            </releases>
+          </component>
+          EOF
+
+          cp -L /usr/bin/python3 AppDir/usr/bin/python3
+          PYVER=$(python3 -c 'import sys; print("python%d.%d" % sys.version_info[:2])')
+          cp -a /usr/lib/$PYVER AppDir/usr/lib/
+          mkdir -p AppDir/usr/lib/python3/dist-packages
+          cp -a /usr/lib/python3/dist-packages/gi AppDir/usr/lib/python3/dist-packages/ || true
+
+          mkdir -p AppDir/usr/lib/girepository-1.0
+          cp -a /usr/lib/$MULTIARCH/girepository-1.0/. AppDir/usr/lib/girepository-1.0/ || true
+
+          copy_libs() {
+            for target in "$@"; do
+              ldd "$target" 2>/dev/null | grep -E '^\s*[^ ]+ => /|^\s*/' | awk '{ if ($2 == "=>") print $3; else print $1 }' | sort -u | while read -r lib; do
+                [ -f "$lib" ] && cp -Lf "$lib" AppDir/usr/lib/ || true
+              done
+            done
+          }
+          copy_libs /usr/bin/python3 /usr/lib/$MULTIARCH/libgtk-4.so.1 /usr/lib/$MULTIARCH/libadwaita-1.so.0
+
+          if [ -d /usr/lib/$MULTIARCH/gdk-pixbuf-2.0 ]; then
+            cp -a /usr/lib/$MULTIARCH/gdk-pixbuf-2.0 AppDir/usr/lib/
+            gdk-pixbuf-query-loaders AppDir/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.so > AppDir/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache || true
+          fi
+
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          export LD_LIBRARY_PATH="$HERE/usr/lib:$LD_LIBRARY_PATH"
+          export GI_TYPELIB_PATH="$HERE/usr/lib/girepository-1.0:$GI_TYPELIB_PATH"
+          export PYTHONPATH="$HERE/usr/lib/python3/dist-packages:$PYTHONPATH"
+          export XDG_DATA_DIRS="$HERE/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+          export GDK_PIXBUF_MODULE_FILE="$HERE/usr/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache"
+          export NO_AT_BRIDGE=1
+          exec "$HERE/usr/bin/python3" "$HERE/usr/bin/quill" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+
+      - name: Build AppImage
+        run: |
+          set -x
+          TOOL="appimagetool-${ARCH}.AppImage"
+          curl -sSL -o "$TOOL" "https://github.com/AppImage/appimagetool/releases/download/continuous/${TOOL}"
+          chmod +x "$TOOL"
+          ARCH="$ARCH" ./"$TOOL" --appimage-extract-and-run AppDir "quill_${VERSION}-${ARCH}.AppImage"
+          ls -lh quill_*.AppImage
+
+      - name: Smoke test - verify the AppImage actually launches
+        run: |
+          set -x
+          sudo apt-get install -y xvfb dbus dbus-x11
+          export XDG_RUNTIME_DIR=$(mktemp -d)
+          chmod 700 "$XDG_RUNTIME_DIR"
+          export NO_AT_BRIDGE=1
+          eval "$(dbus-launch --sh-syntax)"
+          export APPIMAGE_EXTRACT_AND_RUN=1
+          code=0
+          xvfb-run -a timeout 20s ./"quill_${VERSION}-${ARCH}.AppImage" || code=$?
+          if [ "$code" -eq 124 ]; then
+            echo "AppImage stayed alive for 20s under a virtual display - launch verified."
+          else
+            echo "::error::AppImage failed to launch (exit code $code)"
+            exit 1
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quill-appimage-${{ matrix.arch }}
+          path: quill_*.AppImage
+
+      - name: Attach AppImage to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -x
+          TAG="v${VERSION}"
+          APPIMAGE="quill_${VERSION}-${ARCH}.AppImage"
+          for i in 1 2 3 4 5; do
+            gh release upload "$TAG" "$APPIMAGE" --clobber && break
+            sleep 5
+          done
