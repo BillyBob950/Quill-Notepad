@@ -16,38 +16,72 @@ A lightweight notepad app for Linux.
 
 ## Install
 
-Builds are provided for **x86_64** (Intel/AMD) and **aarch64** (arm64, including Apple Silicon Macs running Asahi Linux). Pick the file matching your computer's architecture.
+Builds are provided for **x86_64** (Intel/AMD) and **aarch64** (arm64). Pick the file matching your computer's architecture.
 
 ### Flatpak (recommended)
 
+**Graphical install**
+
 1. Go to the [Releases page](../../releases/latest).
-2. Download the bundle for your architecture — for example `quill_1.3.9-x86_64.flatpak` or `quill_1.3.9-aarch64.flatpak`.
-3. Install it:
+2. Download the bundle for your architecture — for example `quill_<version>-x86_64.flatpak` or `quill_<version>-aarch64.flatpak`.
+3. Double-click the downloaded file. Discover (KDE) or GNOME Software opens and offers to install it — click Install and enter your password if prompted.
+
+**Terminal install**
+
+1. Go to the [Releases page](../../releases/latest) and download the bundle for your architecture.
+2. Install it:
 
 ```bash
-flatpak install --user quill_1.3.9-x86_64.flatpak
+flatpak install --user quill_<version>-x86_64.flatpak
 ```
 
-That installs Quill for your user only and needs no administrator password. Discover (KDE) and GNOME Software handle the same bundle file if you prefer a graphical install: double-click it.
+That installs Quill for your user only and needs no administrator password.
 
 ### AppImage
 
-Also on the [Releases page](../../releases/latest): `quill_<version>-x86_64.AppImage` or `quill_<version>-aarch64.AppImage`.
+**Graphical install**
+
+1. Go to the [Releases page](../../releases/latest).
+2. Download the file for your architecture — for example `quill_<version>-x86_64.AppImage` or `quill_<version>-aarch64.AppImage`.
+3. Make the file executable: right-click it → Properties → Permissions → tick "Is executable" (the wording varies by file manager), then double-click it to run.
+
+No installation is needed — the file itself is the app. Note that the AppImage runs outside the Flatpak sandbox, so the portal-based file access protection applies to the Flatpak only.
+
+**Terminal install**
+
+1. Go to the [Releases page](../../releases/latest) and download the file for your architecture.
+2. Make it executable and run it:
 
 ```bash
-chmod +x quill_1.3.9-x86_64.AppImage
-./quill_1.3.9-x86_64.AppImage
+chmod +x quill_<version>-x86_64.AppImage
+./quill_<version>-x86_64.AppImage
 ```
 
-No installation needed. Note that the AppImage runs outside the Flatpak sandbox, so the portal-based file access protection applies to the Flatpak only.
-
 ## Uninstall
+
+### Flatpak
+
+**Graphical uninstall**
+
+Open Discover (KDE) or GNOME Software, find **Quill Notepad** among your installed applications, and choose Uninstall.
+
+**Terminal uninstall**
 
 ```bash
 flatpak uninstall io.github.BillyBob950.Quill
 ```
 
-(For the AppImage, simply delete the file.)
+### AppImage
+
+**Graphical uninstall**
+
+Delete the file.
+
+**Terminal uninstall**
+
+```bash
+rm quill_<version>-x86_64.AppImage
+```
 
 ## Build it yourself
 
