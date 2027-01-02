@@ -9,7 +9,7 @@
     <name>BillyBob950</name>
   </developer>
   <description>
-    <p>Quill is a lightweight notepad app developed with the assistance of Lumo, Proton's AI assistant for Linux with a simple, uncluttered interface for writing and editing plain-text files.</p>
+    <p>Quill is a lightweight notepad app developed for Linux with the assistance of Lumo, Proton's AI assistant with a simple, uncluttered interface for writing and editing plain-text files.</p>
     <p>It offers a settings dialog with light, dark and system themes, autosave with an adjustable interval, and font-size controls. Files are saved with a .txt extension so other programs and upload dialogs recognise them as text.</p>
   </description>
   <screenshots>
