@@ -18,7 +18,63 @@ env:
   VERSION: "1.4.0"
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Decide whether this push warrants a build and release
+        id: check
+        run: |
+          set -euo pipefail
+          before="${{ github.event.before }}"
+          if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            before=$(git rev-parse -q --verify "HEAD^" || true)
+          fi
+          if [ -n "$before" ]; then
+            changed=$(git diff --name-only "$before" "$GITHUB_SHA" || true)
+          else
+            changed=$(git ls-tree -r --name-only "$GITHUB_SHA")
+          fi
+          echo "Changed files:"
+          printf '%s\n' "$changed"
+
+          code=false
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            case "$f" in
+              .github/*|tests/*|docs/*|*.md|LICENSE|Quillshot.png|.gitignore) ;;
+              *) code=true ;;
+            esac
+          done <<< "$changed"
+
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Branch build: tests and packages run, nothing is published."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$code" = false ]; then
+            echo "Documentation/CI only: no release."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if git rev-parse -q --verify "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::Code changed but VERSION is still ${VERSION}, which is already released. Bump VERSION in .github/workflows/build-packages.yml."
+            exit 1
+          fi
+          echo "Code changed: building and releasing ${VERSION}."
+          echo "build=true" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -36,7 +92,8 @@ jobs:
         run: python3 -m pytest -v tests
 
   build-flatpak:
-    needs: test
+    needs: [preflight, test]
+    if: needs.preflight.outputs.build == 'true'
     strategy:
       fail-fast: false
       matrix:

@@ -125,7 +125,9 @@ python3 quill.py
 
 ## How it's built
 
-Quill is a single Python file (GTK 4 via PyGObject) with no third-party dependencies — about 500 lines, readable in one sitting. On every push, GitHub Actions builds a Flatpak and an AppImage for both x86_64 and aarch64, and every build is smoke-tested: the freshly built app is launched on a virtual display and must stay alive for 20 seconds before the bundle is published to a release. Version numbers live in one place in the workflow and stamp the bundle filename, the release tag, and the release notes together. Quill was developed with the assistance of [Lumo](https://proton.me/lumo), Proton's AI assistant.
+Quill is a single Python file (GTK 4 via PyGObject) with no third-party dependencies — about 500 lines, readable in one sitting. On every push, GitHub Actions builds a Flatpak and an AppImage for both x86_64 and aarch64, and every build is smoke-tested: the freshly built app is launched on a virtual display and must stay alive for 20 seconds before the bundle is published to a release. Version numbers live in one place in the workflow and stamp the bundle filename, the release tag, and the release notes together.
+
+Any push to `main` that changes code — anything other than the README, other Markdown docs, the tests, or `.github/` — is expected to carry a new `VERSION`, and the workflow refuses to publish if `VERSION` still points at a tag that already exists. Pushes that touch only documentation, tests, or CI files produce no release. Pushes to `fix/*` branches are built and tested but never published. Quill was developed with the assistance of [Lumo](https://proton.me/lumo), Proton's AI assistant.
 
 ## Tests
 
