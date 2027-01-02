@@ -117,6 +117,14 @@ ARCH=x86_64 ./appimagetool-x86_64.AppImage --appimage-extract-and-run AppDir qui
 
 For an aarch64 build, run the same steps on an arm64 machine and substitute `aarch64` for `x86_64` in the tool name and the `ARCH=` value.
 
+## Tests
+
+Requires GTK 4 and pytest (no display needed to import the module):
+
+```bash
+python3 -m pytest tests
+```
+
 ## Run from source (no packaging)
 
 ```bash
@@ -132,14 +140,6 @@ Every push goes through the same pipeline in GitHub Actions (`.github/workflows/
 Releasing follows one rule: a change to the code gets a new version, and anything else does not. The version number lives in a single place at the top of the workflow, and that one value stamps the bundle filenames, the release tag and notes, and the AppStream metadata. On a push to `main` the workflow looks at what changed. If the change touches only the README, other documentation, the tests or the workflow itself, nothing is built or published. If it touches code, the build runs and publishes only when `VERSION` is one that has not been released before — if it still points at an existing tag, the run stops and asks for a bump. Pushes to `fix/*` branches are built and tested but are never published.
 
 Quill was developed with the assistance of [Lumo](https://proton.me/lumo), Proton's AI assistant.
-
-## Tests
-
-Requires GTK 4 and pytest (no display needed to import the module):
-
-```bash
-python3 -m pytest tests
-```
 
 ## License
 
