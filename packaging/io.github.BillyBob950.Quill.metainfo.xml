@@ -9,9 +9,15 @@
     <name>BillyBob950</name>
   </developer>
   <description>
-    <p>Quill is a lightweight notepad app for Linux with a simple, uncluttered interface for writing and editing plain-text files.</p>
+    <p>Quill is a lightweight notepad app developed with the assistance of Lumo, Proton's AI assistant for Linux with a simple, uncluttered interface for writing and editing plain-text files.</p>
     <p>It offers a settings dialog with light, dark and system themes, autosave with an adjustable interval, and font-size controls. Files are saved with a .txt extension so other programs and upload dialogs recognise them as text.</p>
   </description>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Quill editing a plain-text note</caption>
+      <image>https://raw.githubusercontent.com/BillyBob950/Quill-Notepad/main/Quillshot.png</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">io.github.BillyBob950.Quill.desktop</launchable>
   <url type="homepage">https://github.com/BillyBob950/Quill-Notepad</url>
   <content_rating type="oars-1.1"/>
