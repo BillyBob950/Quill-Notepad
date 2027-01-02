@@ -125,9 +125,13 @@ python3 quill.py
 
 ## How it's built
 
-Quill is a single Python file (GTK 4 via PyGObject) with no third-party dependencies — about 500 lines, readable in one sitting. On every push, GitHub Actions builds a Flatpak and an AppImage for both x86_64 and aarch64, and every build is smoke-tested: the freshly built app is launched on a virtual display and must stay alive for 20 seconds before the bundle is published to a release. Version numbers live in one place in the workflow and stamp the bundle filename, the release tag, and the release notes together.
+Quill is one Python file — around 500 lines of GTK 4 through PyGObject, with no third-party dependencies.
 
-Any push to `main` that changes code — anything other than the README, other Markdown docs, the tests, or `.github/` — is expected to carry a new `VERSION`, and the workflow refuses to publish if `VERSION` still points at a tag that already exists. Pushes that touch only documentation, tests, or CI files produce no release. Pushes to `fix/*` branches are built and tested but never published. Quill was developed with the assistance of [Lumo](https://proton.me/lumo), Proton's AI assistant.
+Every push goes through the same pipeline in GitHub Actions (`.github/workflows/build-packages.yml`). The tests run first; then the two packages — a Flatpak built from the manifest and an AppImage assembled by a shell script — are built for x86_64 and aarch64 in parallel. Each package is launched on a virtual display and must stay alive for 20 seconds before it counts as good, which catches import errors, missing libraries and broken manifests without needing a real screen. A package that fails that check never reaches a release.
+
+Releasing follows one rule: a change to the code gets a new version, and anything else does not. The version number lives in a single place at the top of the workflow, and that one value stamps the bundle filenames, the release tag and notes, and the AppStream metadata. On a push to `main` the workflow looks at what changed. If the change touches only the README, other documentation, the tests or the workflow itself, nothing is built or published. If it touches code, the build runs and publishes only when `VERSION` is one that has not been released before — if it still points at an existing tag, the run stops and asks for a bump. Pushes to `fix/*` branches are built and tested but are never published.
+
+Quill was developed with the assistance of [Lumo](https://proton.me/lumo), Proton's AI assistant.
 
 ## Tests
 
