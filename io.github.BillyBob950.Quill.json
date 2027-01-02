@@ -16,7 +16,7 @@
       "build-commands": [
         "install -Dm755 quill.py /app/bin/quill",
         "install -Dm644 quill.svg /app/share/icons/hicolor/scalable/apps/io.github.BillyBob950.Quill.svg",
-        "install -Dm644 quill-flatpak.desktop /app/share/applications/io.github.BillyBob950.Quill.desktop",
+        "install -Dm644 quill.desktop /app/share/applications/io.github.BillyBob950.Quill.desktop",
         "install -Dm644 io.github.BillyBob950.Quill.metainfo.xml /app/share/metainfo/io.github.BillyBob950.Quill.metainfo.xml"
       ],
       "sources": [
@@ -30,7 +30,7 @@
         },
         {
           "type": "file",
-          "path": "packaging/quill-flatpak.desktop"
+          "path": "packaging/quill.desktop"
         },
         {
           "type": "file",
