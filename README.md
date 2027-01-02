@@ -12,6 +12,9 @@ A lightweight notepad app for Linux.
 - Standard shortcuts: Ctrl+N (new), Ctrl+O (open), Ctrl+S (save), Ctrl+, (settings)
 - Settings dialog: light/dark/system theme, autosave with adjustable interval, font size
 - Unsaved-changes guard (won't lose your work)
+- Non-UTF-8 text files open for reading; the first save asks before converting the file to UTF-8, since the original characters cannot be restored afterwards
+- Binary files are refused
+- Detects when a file was changed by another program and asks before overwriting
 - Sandboxed: file access only through the desktop's portals, no blanket filesystem permission
 
 ## Install
@@ -41,9 +44,8 @@ That installs Quill for your user only and needs no administrator password.
 
 **Graphical install**
 
-1. Go to the [Releases page](../../releases/latest).
-2. Download the file for your architecture — for example `quill_<version>-x86_64.AppImage` or `quill_<version>-aarch64.AppImage`.
-3. Make the file executable: right-click it → Properties → Permissions → tick "Is executable" (the wording varies by file manager), then double-click it to run.
+1. Go to the [Releases page](../../releases/latest) and download the file for your architecture.
+2. Make the file executable: right-click it → Properties → Permissions → tick "Is executable" (the wording varies by file manager), then double-click it to run.
 
 No installation is needed — the file itself is the app. Note that the AppImage runs outside the Flatpak sandbox, so the portal-based file access protection applies to the Flatpak only.
 
@@ -124,6 +126,14 @@ python3 quill.py
 ## How it's built
 
 Quill is a single Python file (GTK 4 via PyGObject) with no third-party dependencies — about 500 lines, readable in one sitting. On every push, GitHub Actions builds a Flatpak and an AppImage for both x86_64 and aarch64, and every build is smoke-tested: the freshly built app is launched on a virtual display and must stay alive for 20 seconds before the bundle is published to a release. Version numbers live in one place in the workflow and stamp the bundle filename, the release tag, and the release notes together. Quill was developed with the assistance of [Lumo](https://proton.me/lumo), Proton's AI assistant.
+
+## Tests
+
+Requires GTK 4 and pytest (no display needed to import the module):
+
+```bash
+python3 -m pytest tests
+```
 
 ## License
 
